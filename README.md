@@ -4,15 +4,15 @@ Proyecto universitario para la asignatura Diseño y Arquitectura de Software. El
 
 ## Estado actual
 
-La Fase 1 de preparación está completada técnicamente y queda pendiente únicamente el commit manual del usuario. La aplicación base, la prueba de contexto, la compilación y el empaquetado fueron verificados.
+La Fase 1 de preparación y el Ejercicio A están completados técnicamente. Queda pendiente únicamente el commit manual del usuario para estos cambios. La aplicación base, las pruebas unitarias, el análisis de mutaciones y el empaquetado fueron verificados.
 
-Los ejercicios A, B y C todavía no están implementados.
+Los ejercicios B y C todavía no están implementados.
 
 ## Objetivo académico
 
 El proyecto se desarrollará por fases:
 
-- Ejercicio A: `CommissionService`, JUnit 5, Mockito cuando exista una dependencia real y Mutation Testing con PIT.
+- Ejercicio A: `CommissionService`, JUnit 5, Mockito con una dependencia real y Mutation Testing con PIT — completado técnicamente.
 - Ejercicio B: `TransactionRepository`, `@DataJpaTest`, H2 y PostgreSQL real mediante Testcontainers.
 - Ejercicio C: contrato Pact para `POST /payments/authorize` y simulación HTTP con WireMock.
 
@@ -25,9 +25,10 @@ No se inventarán reglas de comisión ni resultados de pruebas que no hayan sido
 - Maven.
 - JUnit 5 mediante `spring-boot-starter-test`.
 - Git.
+- PIT Maven Plugin 1.30.1 y pitest-junit5-plugin 1.2.3 para el Ejercicio A.
 - Docker Desktop para las fases que usen Testcontainers.
 
-La Fase 1 mantiene deliberadamente el POM mínimo: todavía no agrega JPA, bases de datos, Pact, WireMock ni PIT.
+La Fase 1 mantuvo deliberadamente el POM mínimo. El Ejercicio A agrega únicamente la configuración de PIT; todavía no se agregan JPA, bases de datos, Pact ni WireMock.
 
 ## Requisitos previos
 
@@ -79,14 +80,37 @@ $env:JAVA_HOME='C:\Program Files\Eclipse Adoptium\jdk-21.0.12.101-hotspot'
 mvn -B -ntp package
 ```
 
+## Ejercicio A
+
+La implementación está en `com.financial.commission`. El detalle de reglas, tests, resultados PIT y evidencias está en [docs/ejercicio-a-commission-service.md](docs/ejercicio-a-commission-service.md).
+
+Suite enfocada:
+
+```powershell
+$env:JAVA_HOME='C:\Program Files\Eclipse Adoptium\jdk-21.0.12.101-hotspot'
+mvn -B -ntp '-Dtest=CommissionServiceTest,TieredCommissionRatePolicyTest' test
+```
+
+Resultado real: `BUILD SUCCESS`; 23 tests, 0 fallos, 0 errores, 0 omitidas.
+
+Mutation testing:
+
+```powershell
+$env:JAVA_HOME='C:\Program Files\Eclipse Adoptium\jdk-21.0.12.101-hotspot'
+mvn -B -ntp clean test-compile org.pitest:pitest-maven:mutationCoverage
+```
+
+Resultado real: `BUILD SUCCESS`; 12 mutaciones generadas, 12 eliminadas, 0 sobrevivientes, 0 sin cobertura y 0 equivalentes. La cobertura de líneas de clases mutadas fue `22/22 (100%)`. El reporte local observado fue `target/pit-reports/202612071700/index.html` y su XML `target/pit-reports/202612071700/mutations.xml`.
+
 ## Resultados comprobados hasta ahora
 
 | Comprobación | Resultado real |
 |---|---|
 | Prueba RED sin clase de aplicación | Falló con `Unable to find a @SpringBootConfiguration`, como se esperaba |
-| Prueba enfocada después de crear la aplicación | BUILD SUCCESS; 1 prueba, 0 fallos, 0 errores, 0 omitidas |
-| Suite `mvn test` | BUILD SUCCESS; 1 prueba, 0 fallos, 0 errores, 0 omitidas |
+| Prueba enfocada de Ejercicio A | BUILD SUCCESS; 23 tests, 0 fallos, 0 errores, 0 omitidas |
+| Suite `mvn test` | BUILD SUCCESS; 24 tests, 0 fallos, 0 errores, 0 omitidas |
 | `mvn package` | BUILD SUCCESS; JAR ejecutable generado en `target/` |
+| PIT | BUILD SUCCESS; 12 generadas, 12 eliminadas, 0 sobrevivientes, 0 sin cobertura; líneas mutadas 22/22 |
 | Java | OpenJDK 21.0.12.1, Eclipse Adoptium |
 | Maven | Apache Maven 3.9.9 |
 | Versión efectiva de Java en Maven | 21.0.12.1 |
@@ -130,8 +154,8 @@ Los mensajes de advertencia de Mockito sobre auto-attach se registraron como com
 
 ## Reportes
 
-Los reportes temporales de Maven se generan bajo `target/`, que no se sube al repositorio. Los reportes PIT y Pact se documentarán en sus respectivas fases.
+Los reportes temporales de Maven y PIT se generan bajo `target/`, que no se sube al repositorio. El reporte de PIT del Ejercicio A se documenta en [docs/ejercicio-a-commission-service.md](docs/ejercicio-a-commission-service.md).
 
 ## Próximas fases
 
-La siguiente fase será el Ejercicio A, pero solo comenzará después de que el usuario confirme que realizó los commits manuales y el push que considere necesario.
+La siguiente fase será el Ejercicio B, pero solo comenzará después de que el usuario confirme que realizó los commits manuales y el push que considere necesario del Ejercicio A.
