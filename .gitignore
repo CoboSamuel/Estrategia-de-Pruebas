@@ -1,0 +1,18 @@
+# Maven build output
+/target/
+
+# IDE metadata
+.idea/
+*.iml
+.vscode/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Private local development log
+docs/GUIA_DESARROLLO_LOCAL.md
+
+# Superpowers execution scratchpad
+.superpowers/
