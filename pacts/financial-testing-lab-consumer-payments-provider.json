@@ -1,0 +1,144 @@
+{
+  "consumer": {
+    "name": "financial-testing-lab-consumer"
+  },
+  "interactions": [
+    {
+      "comments": {
+        "text": [
+
+        ]
+      },
+      "description": "a declined payment authorization",
+      "key": "3b230e42",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "the payment provider declines the transaction"
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "amount": 100.00,
+            "currency": "USD",
+            "transactionId": "TX-DECLINED"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.amount": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "decimal"
+                }
+              ]
+            }
+          }
+        },
+        "method": "POST",
+        "path": "/payments/authorize"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "authorizationId": "AUTH-DECLINED",
+            "status": "DECLINED"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "status": 200
+      },
+      "transport": "http",
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "text": [
+
+        ]
+      },
+      "description": "an approved payment authorization",
+      "key": "ed898ffa",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "the payment provider is available"
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "amount": 100.00,
+            "currency": "USD",
+            "transactionId": "TX-APPROVED"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.amount": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "decimal"
+                }
+              ]
+            }
+          }
+        },
+        "method": "POST",
+        "path": "/payments/authorize"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "authorizationId": "AUTH-APPROVED",
+            "status": "APPROVED"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "status": 200
+      },
+      "transport": "http",
+      "type": "Synchronous/HTTP"
+    }
+  ],
+  "metadata": {
+    "pact-jvm": {
+      "version": "4.7.5"
+    },
+    "pactSpecification": {
+      "version": "4.0"
+    }
+  },
+  "provider": {
+    "name": "payments-provider"
+  }
+}
