@@ -4,9 +4,7 @@ Proyecto universitario para la asignatura Diseño y Arquitectura de Software. El
 
 ## Estado actual
 
-La Fase 1 de preparación y los Ejercicios A y B están completados técnicamente. Queda pendiente únicamente el commit manual del usuario para los cambios de B. La aplicación base, las pruebas unitarias, el análisis de mutaciones y las pruebas de integración fueron verificados.
-
-El Ejercicio C todavía no está implementado.
+La Fase 1 de preparación y los Ejercicios A y B están completados técnicamente y sincronizados. El Ejercicio C también está implementado y verificado técnicamente; queda pendiente únicamente el commit manual del usuario para sus cambios. La aplicación base, las pruebas unitarias, el análisis de mutaciones, las pruebas de integración y las pruebas de contratos fueron verificados.
 
 ## Objetivo académico
 
@@ -14,7 +12,7 @@ El proyecto se desarrollará por fases:
 
 - Ejercicio A: `CommissionService`, JUnit 5, Mockito con una dependencia real y Mutation Testing con PIT — completado técnicamente.
 - Ejercicio B: `TransactionRepository`, `@DataJpaTest`, H2 y PostgreSQL real mediante Testcontainers — completado técnicamente.
-- Ejercicio C: contrato Pact para `POST /payments/authorize` y simulación HTTP con WireMock.
+- Ejercicio C: contrato Pact para `POST /payments/authorize` y simulación HTTP con WireMock — completado técnicamente.
 
 No se inventarán reglas de comisión ni resultados de pruebas que no hayan sido ejecutados.
 
@@ -30,15 +28,17 @@ No se inventarán reglas de comisión ni resultados de pruebas que no hayan sido
 - H2 para la suite embebida.
 - PostgreSQL 16 y Testcontainers 1.21.4 para la suite real.
 - Docker Desktop para las fases que usen Testcontainers.
+- Pact JVM Consumer JUnit 5 4.7.5 para el contrato del consumidor.
+- WireMock 3.13.2 mediante `wiremock-jetty12` para simular el proveedor HTTP.
 
-La Fase 1 mantuvo deliberadamente el POM mínimo. Los Ejercicios A y B agregan PIT, JPA, H2, PostgreSQL y Testcontainers; todavía no se agregan Pact ni WireMock.
+La Fase 1 mantuvo deliberadamente el POM mínimo. Los Ejercicios A y B agregaron PIT, JPA, H2, PostgreSQL y Testcontainers; el Ejercicio C agrega Spring Web, Pact y WireMock.
 
 ## Requisitos previos
 
 - JDK 21.
 - Maven 3.6.3 o superior.
 - Git.
-- Docker Desktop iniciado para las fases B y C que lo requieran.
+- Docker Desktop iniciado para la suite PostgreSQL de B. Pact y WireMock de C ejecutan servidores simulados dentro de la JVM.
 
 En el entorno usado durante esta fase, Maven funcionó con:
 
@@ -49,7 +49,7 @@ mvn --version
 
 Si `JAVA_HOME` ya está configurado en el sistema, basta con ejecutar los comandos Maven normalmente.
 
-## Estructura inicial
+## Estructura principal
 
 ```text
 financial-testing-lab/
@@ -57,8 +57,9 @@ financial-testing-lab/
 ├── README.md
 ├── .gitignore
 ├── src/
-│   ├── main/java/com/financial/FinancialTestingApplication.java
-│   └── test/java/com/financial/FinancialTestingApplicationTests.java
+│   ├── main/java/com/financial/
+│   └── test/java/com/financial/
+├── pacts/
 └── docs/
     └── superpowers/
         ├── specs/
@@ -127,6 +128,37 @@ mvn -B -ntp '-Dtest=TransactionRepositoryPostgresTest' test
 
 Resultado real: `BUILD SUCCESS`; 5 tests, 0 fallos, 0 errores, 0 omitidas. Se verificó la imagen `postgres:16`, PostgreSQL `16.16`, Testcontainers `1.21.4` y conexión mediante JDBC URL dinámico.
 
+## Ejercicio C
+
+La implementación está en `com.financial.payment`. El detalle del consumidor HTTP, el contrato Pact, los escenarios WireMock y las evidencias está en [docs/ejercicio-c-pact-wiremock.md](docs/ejercicio-c-pact-wiremock.md).
+
+Pact:
+
+```powershell
+$env:JAVA_HOME='C:\Program Files\Eclipse Adoptium\jdk-21.0.12.101-hotspot'
+mvn -B -ntp '-Dtest=PaymentClientPactTest' test
+```
+
+Resultado real: `BUILD SUCCESS`; 2 tests, 0 fallos, 0 errores, 0 omitidas. Se generó el contrato V4 con 2 interacciones en `pacts/financial-testing-lab-consumer-payments-provider.json`.
+
+WireMock:
+
+```powershell
+$env:JAVA_HOME='C:\Program Files\Eclipse Adoptium\jdk-21.0.12.101-hotspot'
+mvn -B -ntp '-Dtest=PaymentClientWireMockTest' test
+```
+
+Resultado real: `BUILD SUCCESS`; 4 tests, 0 fallos, 0 errores, 0 omitidas. Se verificaron respuestas aprobada y rechazada, error `503` y estado inesperado `404`.
+
+Pact + WireMock:
+
+```powershell
+$env:JAVA_HOME='C:\Program Files\Eclipse Adoptium\jdk-21.0.12.101-hotspot'
+mvn -B -ntp '-Dtest=PaymentClientWireMockTest,PaymentClientPactTest' test
+```
+
+Resultado real: `BUILD SUCCESS`; 6 tests, 0 fallos, 0 errores, 0 omitidas. El documento de evidencias indica qué capturas reales guardar en `evidencias/ejercicio-c/`.
+
 ## Resultados comprobados hasta ahora
 
 | Comprobación | Resultado real |
@@ -139,6 +171,10 @@ Resultado real: `BUILD SUCCESS`; 5 tests, 0 fallos, 0 errores, 0 omitidas. Se ve
 | H2 `@DataJpaTest` | BUILD SUCCESS; 5 tests, 0 fallos, 0 errores, 0 omitidas |
 | PostgreSQL Testcontainers | BUILD SUCCESS; 5 tests, 0 fallos, 0 errores, 0 omitidas; PostgreSQL 16.16 |
 | Suite completa después de B | BUILD SUCCESS; 34 tests, 0 fallos, 0 errores, 0 omitidas |
+| Pact consumer | BUILD SUCCESS; 2 tests, 0 fallos, 0 errores, 0 omitidas; 2 interacciones V4 generadas |
+| WireMock | BUILD SUCCESS; 4 tests, 0 fallos, 0 errores, 0 omitidas |
+| Pact + WireMock | BUILD SUCCESS; 6 tests, 0 fallos, 0 errores, 0 omitidas |
+| Suite completa después de C | BUILD SUCCESS; 40 tests, 0 fallos, 0 errores, 0 omitidas |
 | Java | OpenJDK 21.0.12.1, Eclipse Adoptium |
 | Maven | Apache Maven 3.9.9 |
 | Versión efectiva de Java en Maven | 21.0.12.1 |
@@ -184,6 +220,6 @@ Los mensajes de advertencia de Mockito sobre auto-attach se registraron como com
 
 Los reportes temporales de Maven y PIT se generan bajo `target/`, que no se sube al repositorio. El reporte de PIT del Ejercicio A se documenta en [docs/ejercicio-a-commission-service.md](docs/ejercicio-a-commission-service.md).
 
-## Próximas fases
+## Próximo paso
 
-La siguiente fase será el Ejercicio C, pero solo comenzará después de que el usuario confirme que realizó los commits manuales y el push que considere necesario del Ejercicio B.
+La implementación llega hasta el Ejercicio C. Después de revisar los cambios, el usuario debe realizar manualmente los commits y el push. Luego corresponde ejecutar la validación general de la rúbrica; no se inicia otra fase de implementación.
