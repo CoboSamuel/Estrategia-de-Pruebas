@@ -4,16 +4,16 @@ Proyecto universitario para la asignatura Diseño y Arquitectura de Software. El
 
 ## Estado actual
 
-La Fase 1 de preparación y el Ejercicio A están completados técnicamente. Queda pendiente únicamente el commit manual del usuario para estos cambios. La aplicación base, las pruebas unitarias, el análisis de mutaciones y el empaquetado fueron verificados.
+La Fase 1 de preparación y los Ejercicios A y B están completados técnicamente. Queda pendiente únicamente el commit manual del usuario para los cambios de B. La aplicación base, las pruebas unitarias, el análisis de mutaciones y las pruebas de integración fueron verificados.
 
-Los ejercicios B y C todavía no están implementados.
+El Ejercicio C todavía no está implementado.
 
 ## Objetivo académico
 
 El proyecto se desarrollará por fases:
 
 - Ejercicio A: `CommissionService`, JUnit 5, Mockito con una dependencia real y Mutation Testing con PIT — completado técnicamente.
-- Ejercicio B: `TransactionRepository`, `@DataJpaTest`, H2 y PostgreSQL real mediante Testcontainers.
+- Ejercicio B: `TransactionRepository`, `@DataJpaTest`, H2 y PostgreSQL real mediante Testcontainers — completado técnicamente.
 - Ejercicio C: contrato Pact para `POST /payments/authorize` y simulación HTTP con WireMock.
 
 No se inventarán reglas de comisión ni resultados de pruebas que no hayan sido ejecutados.
@@ -26,9 +26,12 @@ No se inventarán reglas de comisión ni resultados de pruebas que no hayan sido
 - JUnit 5 mediante `spring-boot-starter-test`.
 - Git.
 - PIT Maven Plugin 1.30.1 y pitest-junit5-plugin 1.2.3 para el Ejercicio A.
+- Spring Data JPA.
+- H2 para la suite embebida.
+- PostgreSQL 16 y Testcontainers 1.21.4 para la suite real.
 - Docker Desktop para las fases que usen Testcontainers.
 
-La Fase 1 mantuvo deliberadamente el POM mínimo. El Ejercicio A agrega únicamente la configuración de PIT; todavía no se agregan JPA, bases de datos, Pact ni WireMock.
+La Fase 1 mantuvo deliberadamente el POM mínimo. Los Ejercicios A y B agregan PIT, JPA, H2, PostgreSQL y Testcontainers; todavía no se agregan Pact ni WireMock.
 
 ## Requisitos previos
 
@@ -102,6 +105,28 @@ mvn -B -ntp clean test-compile org.pitest:pitest-maven:mutationCoverage
 
 Resultado real: `BUILD SUCCESS`; 12 mutaciones generadas, 12 eliminadas, 0 sobrevivientes, 0 sin cobertura y 0 equivalentes. La cobertura de líneas de clases mutadas fue `22/22 (100%)`. El reporte local observado fue `target/pit-reports/202612071700/index.html` y su XML `target/pit-reports/202612071700/mutations.xml`.
 
+## Ejercicio B
+
+La implementación está en `com.financial.transaction`. El detalle de la entidad, la consulta inclusiva, las pruebas H2 y PostgreSQL y las evidencias está en [docs/ejercicio-b-transaction-repository.md](docs/ejercicio-b-transaction-repository.md).
+
+Pruebas H2:
+
+```powershell
+$env:JAVA_HOME='C:\Program Files\Eclipse Adoptium\jdk-21.0.12.101-hotspot'
+mvn -B -ntp '-Dtest=TransactionRepositoryH2Test' test
+```
+
+Resultado real: `BUILD SUCCESS`; 5 tests, 0 fallos, 0 errores, 0 omitidas.
+
+Pruebas PostgreSQL con Testcontainers:
+
+```powershell
+$env:JAVA_HOME='C:\Program Files\Eclipse Adoptium\jdk-21.0.12.101-hotspot'
+mvn -B -ntp '-Dtest=TransactionRepositoryPostgresTest' test
+```
+
+Resultado real: `BUILD SUCCESS`; 5 tests, 0 fallos, 0 errores, 0 omitidas. Se verificó la imagen `postgres:16`, PostgreSQL `16.16`, Testcontainers `1.21.4` y conexión mediante JDBC URL dinámico.
+
 ## Resultados comprobados hasta ahora
 
 | Comprobación | Resultado real |
@@ -111,6 +136,9 @@ Resultado real: `BUILD SUCCESS`; 12 mutaciones generadas, 12 eliminadas, 0 sobre
 | Suite `mvn test` | BUILD SUCCESS; 24 tests, 0 fallos, 0 errores, 0 omitidas |
 | `mvn package` | BUILD SUCCESS; JAR ejecutable generado en `target/` |
 | PIT | BUILD SUCCESS; 12 generadas, 12 eliminadas, 0 sobrevivientes, 0 sin cobertura; líneas mutadas 22/22 |
+| H2 `@DataJpaTest` | BUILD SUCCESS; 5 tests, 0 fallos, 0 errores, 0 omitidas |
+| PostgreSQL Testcontainers | BUILD SUCCESS; 5 tests, 0 fallos, 0 errores, 0 omitidas; PostgreSQL 16.16 |
+| Suite completa después de B | BUILD SUCCESS; 34 tests, 0 fallos, 0 errores, 0 omitidas |
 | Java | OpenJDK 21.0.12.1, Eclipse Adoptium |
 | Maven | Apache Maven 3.9.9 |
 | Versión efectiva de Java en Maven | 21.0.12.1 |
@@ -139,7 +167,7 @@ jdbc:postgresql://localhost:5433/financial_testing_lab
 
 La contraseña local se conserva únicamente en la bitácora privada ignorada y no debe incluirse en GitHub.
 
-Este contenedor sirve como infraestructura local de apoyo. No sustituye las pruebas exigidas con Testcontainers, que deberán crear y controlar su propio contenedor durante el Ejercicio B.
+Este contenedor sirve como infraestructura local de apoyo. No sustituye las pruebas exigidas con Testcontainers: en el Ejercicio B, `TransactionRepositoryPostgresTest` crea y controla su propio contenedor `postgres:16` con un puerto dinámico.
 
 Comandos útiles:
 
@@ -158,4 +186,4 @@ Los reportes temporales de Maven y PIT se generan bajo `target/`, que no se sube
 
 ## Próximas fases
 
-La siguiente fase será el Ejercicio B, pero solo comenzará después de que el usuario confirme que realizó los commits manuales y el push que considere necesario del Ejercicio A.
+La siguiente fase será el Ejercicio C, pero solo comenzará después de que el usuario confirme que realizó los commits manuales y el push que considere necesario del Ejercicio B.
