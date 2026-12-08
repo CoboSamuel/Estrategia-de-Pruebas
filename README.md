@@ -1,6 +1,8 @@
-# Financial Testing Lab
+# Estrategia de Pruebas
 
-Proyecto universitario para la asignatura Diseño y Arquitectura de Software. El objetivo es demostrar, de forma reproducible, cómo se diseñan y verifican pruebas unitarias, pruebas de integración y pruebas de contratos en un contexto financiero.
+## Financial Testing Lab
+
+Deber universitario de la asignatura Estrategia de Pruebas. El laboratorio demuestra, de forma reproducible, cómo se diseñan y verifican pruebas unitarias, pruebas de integración y pruebas de contratos en un contexto financiero.
 
 ## Estado actual
 
@@ -53,16 +55,64 @@ Si `JAVA_HOME` ya está configurado en el sistema, basta con ejecutar los comand
 
 El proyecto incluye un panel web para probar manualmente los tres ejercicios y ejecutar una comprobación automática de demostración. Su guía completa está en [docs/demo-dashboard.md](docs/demo-dashboard.md).
 
-Para abrirlo:
+### 1. Activar el panel
+
+Abre PowerShell en la raíz del repositorio. Si todavía no estás allí, usa la ruta de tu copia local:
+
+```powershell
+Set-Location 'C:\ruta\a\Estrategia de Pruebas'
+```
+
+En este equipo, la ruta es:
+
+```powershell
+Set-Location 'C:\Users\samue\OneDrive\Desktop\Deberes\Estrategia de Pruebas'
+```
+
+Configura Java 21 y arranca Spring Boot:
 
 ```powershell
 $env:JAVA_HOME='C:\Program Files\Eclipse Adoptium\jdk-21.0.12.101-hotspot'
+java -version
 mvn -B -ntp spring-boot:run
 ```
 
-Después visita <http://localhost:8081>. El panel usa H2 en memoria, por lo que no necesita Docker para arrancar; los datos se reinician al detener la aplicación. Docker sigue siendo necesario para ejecutar la prueba de PostgreSQL con Testcontainers.
+Espera el mensaje `Tomcat started on port 8081` y después visita <http://localhost:8081>. Para detener la aplicación, vuelve a esa terminal y presiona `Ctrl+C`.
+
+El panel usa H2 en memoria, por lo que no necesita Docker para arrancar. Los datos registrados desde la página se reinician al detener la aplicación. Docker sigue siendo necesario para la prueba de PostgreSQL con Testcontainers.
+
+Si el puerto `8081` está ocupado, arranca temporalmente en otro puerto:
+
+```powershell
+mvn -B -ntp spring-boot:run '-Dspring-boot.run.arguments=--server.port=8082'
+```
+
+En ese caso abre <http://localhost:8082>.
+
+### 2. Probar desde la página
+
+Con el panel abierto en el navegador:
+
+| Ejercicio | Qué hacer | Resultado esperado |
+|---|---|---|
+| A - Comisión | Escribe `1000.00` y pulsa **Calcular comisión**. Repite con `1000.01`, `5000.00` y `5000.01`. | Se muestra el tramo aplicado y una comisión de `10.00`, `10.00`, `25.00` y `25.00`, respectivamente. |
+| B - Transacciones | Completa referencia, monto, fecha y estado. Pulsa **Guardar transacción** y luego consulta un rango con **Buscar rango**. | Se guarda la transacción y la consulta devuelve los registros dentro de las fechas, incluyendo ambos límites. |
+| C - Pago | Introduce los datos y selecciona `APPROVED` o `DECLINED`. Pulsa **Simular respuesta**. | Aparece una respuesta local simulada con el estado seleccionado. No llama a un proveedor externo. |
+
+Para verificar errores desde la página, prueba un monto vacío, texto no numérico, un monto negativo, una referencia vacía, una fecha inválida o un rango donde `from` sea posterior a `to`. El panel debe mostrar un mensaje legible sin guardar datos inválidos.
 
 El botón **Ejecutar smoke checks** devuelve seis comprobaciones independientes. La tarjeta C es una simulación local y muestra explícitamente que no reemplaza las pruebas Pact ni WireMock.
+
+El botón automático comprueba seis casos del backend y debe mostrar `6/6`:
+
+1. comisión en `1000.00`;
+2. comisión en `5000.01`;
+3. consulta inclusiva de transacciones;
+4. persistencia del repositorio real;
+5. pago simulado `APPROVED`;
+6. pago simulado `DECLINED`.
+
+Este botón no ejecuta Maven ni la suite JUnit completa. Para eso se utilizan los comandos de terminal de la siguiente sección.
 
 ## Estructura principal
 
@@ -85,14 +135,51 @@ financial-testing-lab/
 
 La bitácora privada `docs/GUIA_DESARROLLO_LOCAL.md` existe solo en el entorno local y está excluida por `.gitignore`.
 
-## Ejecutar la prueba actual
+## Pruebas por terminal
 
-Desde la raíz del proyecto:
+Las pruebas por terminal son la evidencia académica completa. Ejecuta estos comandos desde la raíz del repositorio, en una segunda terminal si el panel continúa encendido.
+
+### Comprobar Java y Maven
+
+```powershell
+$env:JAVA_HOME='C:\Program Files\Eclipse Adoptium\jdk-21.0.12.101-hotspot'
+java -version
+mvn --version
+```
+
+### Ejecutar todos los ejercicios
+
+Este es el comando principal. Ejecuta las 45 pruebas del proyecto, incluidas las 5 pruebas de los endpoints del panel:
 
 ```powershell
 $env:JAVA_HOME='C:\Program Files\Eclipse Adoptium\jdk-21.0.12.101-hotspot'
 mvn -B -ntp test
 ```
+
+El resultado correcto termina con `BUILD SUCCESS` y `Tests run: 45, Failures: 0, Errors: 0, Skipped: 0`.
+
+### Activar cada ejercicio por separado
+
+| Ejercicio | Comando | Qué verifica |
+|---|---|---|
+| A | `mvn -B -ntp '-Dtest=CommissionServiceTest,TieredCommissionRatePolicyTest' test` | Cálculo, límites, redondeo, validación y colaboración Mockito. |
+| B con H2 | `mvn -B -ntp '-Dtest=TransactionRepositoryH2Test' test` | Persistencia y consulta inclusiva con una base embebida. |
+| B con PostgreSQL | `mvn -B -ntp '-Dtest=TransactionRepositoryPostgresTest' test` | El mismo contrato contra PostgreSQL real usando Testcontainers. Requiere Docker Desktop. |
+| C con Pact | `mvn -B -ntp '-Dtest=PaymentClientPactTest' test` | Contrato del consumidor y generación del archivo Pact. |
+| C con WireMock | `mvn -B -ntp '-Dtest=PaymentClientWireMockTest' test` | Respuestas aprobadas, rechazadas, 503 y 404. |
+| C completo | `mvn -B -ntp '-Dtest=PaymentClientWireMockTest,PaymentClientPactTest' test` | Pact y WireMock juntos. |
+| Panel | `mvn -B -ntp '-Dtest=DemoControllerTest' test` | Endpoints de comisión, validación, transacciones, pago simulado y smoke checks. |
+
+### Mutation testing de A
+
+Este comando no solo cuenta líneas cubiertas: modifica temporalmente el código y comprueba si los tests detectan los cambios:
+
+```powershell
+$env:JAVA_HOME='C:\Program Files\Eclipse Adoptium\jdk-21.0.12.101-hotspot'
+mvn -B -ntp clean test-compile org.pitest:pitest-maven:mutationCoverage
+```
+
+El resultado esperado es `12` mutaciones eliminadas, `0` sobrevivientes y `22/22` líneas mutadas cubiertas. El reporte HTML queda dentro de `target/pit-reports/`.
 
 Para empaquetar:
 
