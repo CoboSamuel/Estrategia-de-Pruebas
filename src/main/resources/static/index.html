@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Financial Testing Lab</title>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header class="hero">
+    <div class="hero-content">
+        <p class="eyebrow">FINANCIAL TESTING LAB</p>
+        <h1>Panel de demostración</h1>
+        <p class="hero-copy">Prueba manualmente los ejercicios A, B y C desde el navegador y ejecuta una validación automática de escenarios.</p>
+        <div class="status-pill"><span class="status-dot"></span> API local lista para probar</div>
+    </div>
+</header>
+
+<main class="page-shell">
+    <section class="intro-card">
+        <div>
+            <p class="eyebrow dark">MANUAL + AUTOMÁTICO</p>
+            <h2>¿Qué quieres comprobar?</h2>
+            <p>Introduce valores en cada tarjeta para observar el comportamiento. El botón automático ejecuta checks de demostración en el backend.</p>
+        </div>
+        <button id="run-smoke" class="primary-button large">Ejecutar prueba automática</button>
+    </section>
+
+    <section id="smoke-result" class="smoke-result hidden"></section>
+
+    <section class="dashboard-grid">
+        <article class="panel panel-a">
+            <div class="panel-header">
+                <span class="exercise-badge">A</span>
+                <div>
+                    <p class="eyebrow dark">COMMISSION SERVICE</p>
+                    <h2>Calcular comisión</h2>
+                </div>
+            </div>
+            <p class="panel-description">Prueba los tramos, límites y redondeo de la comisión.</p>
+            <form id="commission-form" class="form-stack">
+                <label for="commission-amount">Monto</label>
+                <input id="commission-amount" type="number" min="0" step="0.01" value="1000.00" required>
+                <button class="primary-button" type="submit">Calcular</button>
+            </form>
+            <pre id="commission-result" class="result-box">Aún no hay resultado.</pre>
+        </article>
+
+        <article class="panel panel-b">
+            <div class="panel-header">
+                <span class="exercise-badge">B</span>
+                <div>
+                    <p class="eyebrow dark">TRANSACTION REPOSITORY</p>
+                    <h2>Guardar y consultar</h2>
+                </div>
+            </div>
+            <p class="panel-description">Usa H2 en memoria para demostrar persistencia y rangos inclusivos.</p>
+            <form id="transaction-form" class="form-stack two-columns">
+                <div>
+                    <label for="transaction-reference">Referencia</label>
+                    <input id="transaction-reference" type="text" value="TX-DEMO-1" required>
+                </div>
+                <div>
+                    <label for="transaction-amount">Monto</label>
+                    <input id="transaction-amount" type="number" min="0" step="0.01" value="25.00" required>
+                </div>
+                <div>
+                    <label for="transaction-date">Fecha</label>
+                    <input id="transaction-date" type="datetime-local" required>
+                </div>
+                <div>
+                    <label for="transaction-status">Estado</label>
+                    <select id="transaction-status">
+                        <option value="PENDING">PENDING</option>
+                        <option value="COMPLETED" selected>COMPLETED</option>
+                        <option value="FAILED">FAILED</option>
+                    </select>
+                </div>
+                <button class="secondary-button full-width" type="submit">Guardar transacción</button>
+            </form>
+            <div class="range-grid">
+                <div>
+                    <label for="range-from">Desde</label>
+                    <input id="range-from" type="datetime-local" required>
+                </div>
+                <div>
+                    <label for="range-to">Hasta</label>
+                    <input id="range-to" type="datetime-local" required>
+                </div>
+            </div>
+            <button id="query-transactions" class="outline-button full-width">Consultar rango</button>
+            <pre id="transaction-result" class="result-box">Aún no hay resultado.</pre>
+        </article>
+
+        <article class="panel panel-c">
+            <div class="panel-header">
+                <span class="exercise-badge">C</span>
+                <div>
+                    <p class="eyebrow dark">PAYMENT AUTHORIZATION</p>
+                    <h2>Simular respuesta</h2>
+                </div>
+            </div>
+            <p class="panel-description">Observa una respuesta aprobada o rechazada con la estructura del contrato.</p>
+            <form id="payment-form" class="form-stack">
+                <label for="payment-transaction">Transaction ID</label>
+                <input id="payment-transaction" type="text" value="TX-DEMO-PAYMENT" required>
+                <div class="two-columns">
+                    <div>
+                        <label for="payment-amount">Monto</label>
+                        <input id="payment-amount" type="number" min="0" step="0.01" value="100.00" required>
+                    </div>
+                    <div>
+                        <label for="payment-currency">Moneda</label>
+                        <input id="payment-currency" type="text" value="USD" required>
+                    </div>
+                </div>
+                <label for="payment-outcome">Resultado simulado</label>
+                <select id="payment-outcome">
+                    <option value="APPROVED" selected>APPROVED</option>
+                    <option value="DECLINED">DECLINED</option>
+                </select>
+                <button class="primary-button" type="submit">Simular autorización</button>
+            </form>
+            <pre id="payment-result" class="result-box">Aún no hay resultado.</pre>
+            <p class="disclaimer">Esta tarjeta es una simulación local. Pact y WireMock se validan con los comandos Maven de la entrega.</p>
+        </article>
+    </section>
+</main>
+
+<footer class="footer">Financial Testing Lab · demo local · Java 21 + Spring Boot</footer>
+<script src="/app.js"></script>
+</body>
+</html>

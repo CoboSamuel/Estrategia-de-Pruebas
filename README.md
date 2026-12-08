@@ -25,7 +25,7 @@ No se inventarán reglas de comisión ni resultados de pruebas que no hayan sido
 - Git.
 - PIT Maven Plugin 1.30.1 y pitest-junit5-plugin 1.2.3 para el Ejercicio A.
 - Spring Data JPA.
-- H2 para la suite embebida.
+- H2 en runtime para el panel local y para la suite embebida.
 - PostgreSQL 16 y Testcontainers 1.21.4 para la suite real.
 - Docker Desktop para las fases que usen Testcontainers.
 - Pact JVM Consumer JUnit 5 4.7.5 para el contrato del consumidor.
@@ -49,6 +49,21 @@ mvn --version
 
 Si `JAVA_HOME` ya está configurado en el sistema, basta con ejecutar los comandos Maven normalmente.
 
+## Panel local de demostración
+
+El proyecto incluye un panel web para probar manualmente los tres ejercicios y ejecutar una comprobación automática de demostración. Su guía completa está en [docs/demo-dashboard.md](docs/demo-dashboard.md).
+
+Para abrirlo:
+
+```powershell
+$env:JAVA_HOME='C:\Program Files\Eclipse Adoptium\jdk-21.0.12.101-hotspot'
+mvn -B -ntp spring-boot:run
+```
+
+Después visita <http://localhost:8081>. El panel usa H2 en memoria, por lo que no necesita Docker para arrancar; los datos se reinician al detener la aplicación. Docker sigue siendo necesario para ejecutar la prueba de PostgreSQL con Testcontainers.
+
+El botón **Ejecutar smoke checks** devuelve seis comprobaciones independientes. La tarjeta C es una simulación local y muestra explícitamente que no reemplaza las pruebas Pact ni WireMock.
+
 ## Estructura principal
 
 ```text
@@ -58,9 +73,11 @@ financial-testing-lab/
 ├── .gitignore
 ├── src/
 │   ├── main/java/com/financial/
+│   ├── main/resources/static/       # panel local
 │   └── test/java/com/financial/
 ├── pacts/
 └── docs/
+    ├── demo-dashboard.md
     └── superpowers/
         ├── specs/
         └── plans/
@@ -165,7 +182,7 @@ Resultado real: `BUILD SUCCESS`; 6 tests, 0 fallos, 0 errores, 0 omitidas. El do
 |---|---|
 | Prueba RED sin clase de aplicación | Falló con `Unable to find a @SpringBootConfiguration`, como se esperaba |
 | Prueba enfocada de Ejercicio A | BUILD SUCCESS; 23 tests, 0 fallos, 0 errores, 0 omitidas |
-| Suite `mvn test` | BUILD SUCCESS; 24 tests, 0 fallos, 0 errores, 0 omitidas |
+| Suite `mvn test` inicial | BUILD SUCCESS; 24 tests, 0 fallos, 0 errores, 0 omitidas |
 | `mvn package` | BUILD SUCCESS; JAR ejecutable generado en `target/` |
 | PIT | BUILD SUCCESS; 12 generadas, 12 eliminadas, 0 sobrevivientes, 0 sin cobertura; líneas mutadas 22/22 |
 | H2 `@DataJpaTest` | BUILD SUCCESS; 5 tests, 0 fallos, 0 errores, 0 omitidas |
@@ -175,6 +192,8 @@ Resultado real: `BUILD SUCCESS`; 6 tests, 0 fallos, 0 errores, 0 omitidas. El do
 | WireMock | BUILD SUCCESS; 4 tests, 0 fallos, 0 errores, 0 omitidas |
 | Pact + WireMock | BUILD SUCCESS; 6 tests, 0 fallos, 0 errores, 0 omitidas |
 | Suite completa después de C | BUILD SUCCESS; 40 tests, 0 fallos, 0 errores, 0 omitidas |
+| Panel local de demostración | Página HTTP, flujos A/B/C y smoke checks verificados manualmente |
+| Suite completa después del panel | BUILD SUCCESS; 45 tests, 0 fallos, 0 errores, 0 omitidas |
 | Java | OpenJDK 21.0.12.1, Eclipse Adoptium |
 | Maven | Apache Maven 3.9.9 |
 | Versión efectiva de Java en Maven | 21.0.12.1 |

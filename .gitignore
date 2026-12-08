@@ -14,5 +14,8 @@ desktop.ini
 # Private local development log
 docs/GUIA_DESARROLLO_LOCAL.md
 
+# Temporary application logs created while checking the local demo
+tmp/*.log
+
 # Superpowers execution scratchpad
 .superpowers/
